@@ -321,4 +321,4 @@ __all__ = [
     "write_crash_dump",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.3.0.dev0"

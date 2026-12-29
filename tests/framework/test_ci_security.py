@@ -165,6 +165,8 @@ def test_permissions_and_immutable_actions(name: str) -> None:
             assert job["if"] == ("github.event_name == 'push' && github.ref == 'refs/heads/master'")
         elif name == "release.yml" and job_id == "build":
             assert permissions == {"contents": "read", "actions": "read", "pull-requests": "read"}
+        elif name == "ci.yml" and job_id == "preview-promotion":
+            assert permissions == {}
         else:
             assert permissions == {"contents": "read"}
         for step in job["steps"]:
@@ -175,6 +177,17 @@ def test_permissions_and_immutable_actions(name: str) -> None:
                 assert step["with"]["persist-credentials"] == expected
             if step.get("uses", "").startswith("astral-sh/setup-uv@"):
                 assert re.fullmatch(r"\d+\.\d+\.\d+", step["with"]["version"])
+
+
+def test_preview_promotion_requires_successful_preview_ci() -> None:
+    job = load("ci.yml")["jobs"]["preview-promotion"]
+    assert job["if"] == (
+        "github.event_name == 'push' && github.ref == 'refs/heads/testpypi-preview'"
+    )
+    assert job["environment"] == "preview-ci"
+    assert job["needs"] == "package-platforms"
+    assert "continue-on-error" not in job
+    assert all("uses" not in step for step in job["steps"])
 
 
 @pytest.mark.parametrize("name", ["ci.yml", "release.yml"])

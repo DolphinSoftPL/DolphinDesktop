@@ -228,11 +228,25 @@ into this guide.
 2. Add or update relevant tests and public documentation.
 3. Run the unit, lint, format and type checks, plus affected component/application
    checks. State prerequisites, results and any skips in the PR.
-4. Target the branch for the intended release: `testpypi-preview` for the preview
-   line or `master` for production-bound changes; follow the target branch's
-   required checks and review policy.
+4. Open the PR against `testpypi-preview`. Promote verified changes to `master`
+   through a release PR from the repository's `testpypi-preview` branch.
 5. Complete the [PR template](.github/pull_request_template.md) and wait for
    current-commit CI to pass before merging.
+
+### Dependency updates
+
+Dependabot version updates target `testpypi-preview` once the configuration is
+released to `master`. Dependabot security updates can still open against the
+default branch. Retarget those PRs to `testpypi-preview` or recreate the update
+there if it cannot be applied cleanly. Review the dependency changes, confirm CI
+and lockfile checks pass, and verify the release on TestPyPI before promoting it
+to `master`.
+
+The `master` ruleset requires a successful deployment to the `preview-ci`
+environment. In GitHub, restrict that environment to the exact branch
+`testpypi-preview` and allow no tags. On a push to that branch, CI records the
+deployment after the full required test matrix succeeds. This deployment
+records the CI result. TestPyPI publication uses the Release workflow.
 
 ## Adding a new backend
 
