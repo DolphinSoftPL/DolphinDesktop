@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dolphin-desktop"
-version = "0.2.0"
+version = "0.3.0.dev0"
 description = "Windows desktop test automation for SAP, Qt, Electron, Java, Oracle Forms, and IBM mainframe — with lazy locators, auto-waiting, and pytest integration"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -103,8 +103,20 @@ native-build = [
     # aqtinstall -> bs4 -> beautifulsoup4 -> soupsieve (CVE-2026-126190).
     "soupsieve>=4.1",
 ]
-build = ["build>=1.5.0", "hatchling==1.30.1", "twine>=7.0.0"]
-security = ["bandit>=1.8", "detect-secrets==1.5.0", "pip-audit>=2.9"]
+build = [
+    "build>=1.5.0",
+    # Twine pulls in Docutils through readme-renderer.
+    "docutils>=0.23.1",
+    "hatchling==1.30.1",
+    "twine>=7.0.0",
+]
+security = [
+    "bandit>=1.8",
+    "detect-secrets==1.5.0",
+    # pip-audit uses Filelock through CacheControl's filecache extra.
+    "filelock>=4.3.0",
+    "pip-audit>=2.9",
+]
 qt-tests = [
     "PyQt5==5.15.11",
     # Newer PyQt5-Qt5 releases do not provide Windows wheels.
@@ -114,6 +126,8 @@ qt-tests = [
 dev = [
     { include-group = "build" },
     "allure-pytest>=2.13",
+    # pre-commit pulls in Filelock through virtualenv.
+    "filelock>=4.3.0",
     "mypy>=1.10",
     "pre-commit>=3.7",
     "pytest>=9.0.3,<10",
