@@ -5,6 +5,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: "testpypi-preview"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -16,6 +17,7 @@ updates:
 
   - package-ecosystem: uv
     directory: "/"
+    target-branch: "testpypi-preview"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

@@ -5,6 +5,7 @@ on:
     branches: [master, testpypi-preview]
   pull_request:
     branches: [master, testpypi-preview]
+    types: [opened, synchronize, reopened, edited]
 
 # Least privilege: the whole workflow only reads the repository. No job here
 # writes contents, and none needs an OIDC token — those are granted per job
@@ -670,6 +671,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Require preview promotion for master
+        shell: bash
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" == master ]] &&
+             ! [[ "$PR_HEAD_REF" == testpypi-preview && "$PR_HEAD_REPOSITORY" == "$GITHUB_REPOSITORY" ]]; then
+            echo '::error::Only the testpypi-preview branch in this repository can be promoted to master.'
+            exit 1
+          fi
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
@@ -699,3 +712,13 @@ jobs:
 
       - name: Secret scan
         run: uv run --no-sync python .github/scripts/scan_secrets.py
+
+  preview-promotion:
+    name: Record successful preview CI
+    if: github.event_name == 'push' && github.ref == 'refs/heads/testpypi-preview'
+    needs: package-platforms
+    runs-on: ubuntu-latest
+    environment: preview-ci
+    permissions: {}
+    steps:
+      - run: echo "All CI jobs passed for this preview commit."
